@@ -25,3 +25,19 @@ for i in ${NAMELIST}; do
 done > cutadapt_errorRate.out
 ```
 increasing the error rate in the primer sequence to capture both versions of MiFish, potentially.
+
+
+## processing single-end data
+
+Looks like most of the reads are getting filtered at the DADA2 merge step. I'm using the forward reads as SE reads to see if I can identify what the off-target amplicon is (taxonomically).
+
+```
+(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query single_end_NFS_MiFish_ASV_seqtab_nochim.csv -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out SE_MiFish_ASV_blast.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
+
+# taxonkit
+cat SE_MiFish_ASV_blast.out | taxonkit lineage -c -i 14 > SE_MiFish_96perc_taxlineage.txt
+
+taxonkit reformat SE_MiFish_96perc_taxlineage.txt -i 16 > SE_MiFish_96perc_shorttaxlineage.txt
+
+
+```
